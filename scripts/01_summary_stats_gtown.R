@@ -1,6 +1,3 @@
-setwd(githubdir)
-setwd("not_news/not_news_us_dev/")
-
 ## Load libraries 
 library("tidyverse")
 library("xtable")
@@ -40,6 +37,22 @@ keeps <- c("BB - Bloomberg", "Bloomberg", "Daily Kos", "Houston Chronicle",
            "Yahoo", "World News")
 
 
+normalize_sources <- function(data) {
+  data %>%
+    mutate(news_source = str_squish(news_source),
+           news_source = ifelse(news_source == 'BB - Bloomberg', 'Bloomberg', news_source),
+           news_source = ifelse(news_source == 'Big News Network (Bahamas)', 'Big News Network', news_source),
+           news_source = ifelse(news_source == 'NPR World News', 'NPR', news_source),
+           news_source = ifelse(news_source == 'TheMediaLine Mideast News Source', 'MediaLine Mideast', news_source),
+           news_source = ifelse(news_source == 'radio liberty', 'Radio Liberty', news_source),
+           news_source = ifelse(news_source == 'world news', 'World News', news_source),
+           news_source = ifelse(news_source == 'United Nations Radio News', 'United Nations Radio', news_source),
+           news_source = ifelse(news_source == 'Yahoo Alerts', 'Yahoo', news_source),
+           news_source = ifelse(news_source == 'Yahoo Asia News', 'Yahoo Asia', news_source),
+           news_source = ifelse(news_source == 'Yahoo news', 'Yahoo', news_source)) %>%
+    filter(news_source %in% c(keeps, "Yahoo Asia"))
+}
+
 ## Types of news
 soft_news <- c("Arts", "Books", "Classifieds", "Dining", "Editorial", "Leisure", "Local", 
                "Obits", "Other", "Real Estate", "Sports", "Style", "Travel")  
@@ -50,18 +63,7 @@ hard_news <- c("Business Finance", "Foreign News", "National", "Science", "Healt
 gtown <- 
   gtown %>% 
   rename(news_source = src_name) %>% 
-  filter(news_source %in% keeps) %>% 
-  mutate(news_source = str_squish(news_source),  
-         news_source = ifelse(news_source == 'BB - Bloomberg', 'Bloomberg', news_source), 
-         news_source = ifelse(news_source == 'Big News Network (Bahamas)', 'Big News Network', news_source), 
-         news_source = ifelse(news_source == 'NPR World News', 'NPR', news_source), 
-         news_source = ifelse(news_source == 'TheMediaLine Mideast News Source', 'MediaLine Mideast', news_source), 
-         news_source = ifelse(news_source == 'radio liberty', 'Radio Liberty', news_source), 
-         news_source = ifelse(news_source == 'world news', 'World News', news_source), 
-         news_source = ifelse(news_source == 'United Nations Radio News', 'United Nations Radio', news_source), 
-         news_source = ifelse(news_source == 'Yahoo Alerts', 'Yahoo Al', news_source), 
-         news_source = ifelse(news_source == 'Yahoo Asia News', 'Yahoo Asia', news_source), 
-         news_source = ifelse(news_source == 'Yahoo news', 'Yahoo', news_source)) %>% 
+  normalize_sources() %>%
   separate(from_date, into = c("fy", "fm", "fd"), sep = "-") %>%
   mutate(fy = as.numeric(fy)) %>% 
   filter(fy < 2016) %>% 
@@ -91,18 +93,7 @@ rm(gtown)
 gtown_weekly <- 
   gtown_weekly %>% 
   rename(news_source = sourceName) %>% 
-  filter(news_source %in% keeps) %>% 
-  mutate(news_source = str_squish(news_source),  
-         news_source = ifelse(news_source == 'BB - Bloomberg', 'Bloomberg', news_source), 
-         news_source = ifelse(news_source == 'Big News Network (Bahamas)', 'Big News Network', news_source), 
-         news_source = ifelse(news_source == 'NPR World News', 'NPR', news_source), 
-         news_source = ifelse(news_source == 'TheMediaLine Mideast News Source', 'MediaLine Mideast', news_source), 
-         news_source = ifelse(news_source == 'radio liberty', 'Radio Liberty', news_source), 
-         news_source = ifelse(news_source == 'world news', 'World News', news_source), 
-         news_source = ifelse(news_source == 'United Nations Radio News', 'United Nations Radio', news_source), 
-         news_source = ifelse(news_source == 'Yahoo Alerts', 'Yahoo', news_source), 
-         news_source = ifelse(news_source == 'Yahoo Asia News', 'Yahoo Asia', news_source), 
-         news_source = ifelse(news_source == 'Yahoo news', 'Yahoo', news_source)) %>% 
+  normalize_sources() %>%
   rename("Source" = news_source, 
          "Total" = count,
          "Mean" = mean, 
@@ -124,19 +115,8 @@ rm(gtown_weekly)
 
 gtown_yearly <- 
   gtown_yearly %>% 
-  filter(X1 %in% keeps) %>% 
   rename(news_source = X1) %>% 
-  mutate(news_source = str_squish(news_source),  
-         news_source = ifelse(news_source == 'BB - Bloomberg', 'Bloomberg', news_source), 
-         news_source = ifelse(news_source == 'Big News Network (Bahamas)', 'Big News Network', news_source), 
-         news_source = ifelse(news_source == 'NPR World News', 'NPR', news_source), 
-         news_source = ifelse(news_source == 'TheMediaLine Mideast News Source', 'MediaLine Mideast', news_source), 
-         news_source = ifelse(news_source == 'radio liberty', 'Radio Liberty', news_source), 
-         news_source = ifelse(news_source == 'world news', 'World News', news_source), 
-         news_source = ifelse(news_source == 'United Nations Radio News', 'United Nations Radio', news_source), 
-         news_source = ifelse(news_source == 'Yahoo Alerts', 'Yahoo', news_source), 
-         news_source = ifelse(news_source == 'Yahoo Asia News', 'Yahoo Asia', news_source), 
-         news_source = ifelse(news_source == 'Yahoo news', 'Yahoo', news_source)) %>% 
+  normalize_sources() %>%
   rename("Source" = news_source, "2000" = n_transcripts, "2001" = n_transcripts_1, "2002" = n_transcripts_2, "2003" = n_transcripts_3, 
          "2004" = n_transcripts_4, "2005" = n_transcripts_5, "2006" = n_transcripts_6, "2007" = n_transcripts_7,
          "2008" = n_transcripts_8, "2009" = n_transcripts_9, "2010" = n_transcripts_10, "2011" = n_transcripts_11, "2012" = n_transcripts_12, 
@@ -155,18 +135,7 @@ rm(gtown_yearly)
 gtown_pred1 <- 
   gtown_pred %>% 
   select(news_source, label_name) %>% 
-  filter(news_source %in% keeps) %>% 
-  mutate(news_source = str_squish(news_source),  
-         news_source = ifelse(news_source == 'BB - Bloomberg', 'Bloomberg', news_source), 
-         news_source = ifelse(news_source == 'Big News Network (Bahamas)', 'Big News Network', news_source), 
-         news_source = ifelse(news_source == 'NPR World News', 'NPR', news_source), 
-         news_source = ifelse(news_source == 'TheMediaLine Mideast News Source', 'MediaLine Mideast', news_source), 
-         news_source = ifelse(news_source == 'radio liberty', 'Radio Liberty', news_source), 
-         news_source = ifelse(news_source == 'world news', 'World News', news_source), 
-         news_source = ifelse(news_source == 'United Nations Radio News', 'United Nations Radio', news_source), 
-         news_source = ifelse(news_source == 'Yahoo Alerts', 'Yahoo', news_source), 
-         news_source = ifelse(news_source == 'Yahoo Asia News', 'Yahoo', news_source), 
-         news_source = ifelse(news_source == 'Yahoo news', 'Yahoo', news_source)) %>% 
+  normalize_sources() %>%
   add_count(news_source) %>% 
   rename(total = n) 
 
@@ -233,23 +202,12 @@ rm(gtown_pred_2)
 #    select(-c(total, label_name)) %>%
 #   group_by(news_source) %>%
 #   summarise_all(mean)
-# write_csv(gtown_pred_sum, "not_news/not_news_us_dev/output/gtown_pred_label_means.csv")
+# write_csv(gtown_pred_sum, "output/gtown_pred_label_means.csv")
 
 gtown_pred2 <- 
   gtown_pred %>% 
-  filter(news_source %in% keeps) %>% 
   select(-c(date, url,articleId)) %>% 
-  mutate(news_source = str_squish(news_source),  
-         news_source = ifelse(news_source == 'BB - Bloomberg', 'Bloomberg', news_source), 
-         news_source = ifelse(news_source == 'Big News Network (Bahamas)', 'Big News Network', news_source), 
-         news_source = ifelse(news_source == 'NPR World News', 'NPR', news_source), 
-         news_source = ifelse(news_source == 'TheMediaLine Mideast News Source', 'MediaLine Mideast', news_source), 
-         news_source = ifelse(news_source == 'radio liberty', 'Radio Liberty', news_source), 
-         news_source = ifelse(news_source == 'world news', 'World News', news_source), 
-         news_source = ifelse(news_source == 'United Nations Radio News', 'United Nations Radio', news_source), 
-         news_source = ifelse(news_source == 'Yahoo Alerts', 'Yahoo', news_source), 
-         news_source = ifelse(news_source == 'Yahoo Asia News', 'Yahoo Asia', news_source), 
-         news_source = ifelse(news_source == 'Yahoo news', 'Yahoo', news_source)) %>% 
+  normalize_sources() %>%
   add_count(news_source) %>% 
   rename(total = n)
 
@@ -258,7 +216,7 @@ gtown_pred2 <-
 #    select(-c(total, label_name)) %>%
 #   group_by(news_source) %>%
 #   summarise_all(mean)
-# write_csv(gtown_pred_sum, "not_news/not_news_us_dev/output/gtown_pred_label_means.csv")
+# write_csv(gtown_pred_sum, "output/gtown_pred_label_means.csv")
 
 gtown_pred2 <- 
   gtown_pred2 %>%  
@@ -277,7 +235,7 @@ avg_outlet_prop <- mean(gtown_pred_by_outlet$share_of_not_news, na.rm = T)
 ## Dot plot
 gtown_pred_by_outlet$news_source  <- droplevels(factor(gtown_pred_by_outlet$news_source))
 gtown_pred_by_outlet$news_source = factor(gtown_pred_by_outlet$news_source, levels = gtown_pred_by_outlet$news_source[order(gtown_pred_by_outlet$share_of_not_news)])
-write_csv(gtown_pred_by_outlet, "not_news/not_news_us_dev/output/gtown_pred_by_outlet.csv")
+write_csv(gtown_pred_by_outlet, "output/gtown_pred_by_outlet.csv")
 
 main_outlets <- c("Yahoo", 
                   "Bloomberg", 
@@ -299,37 +257,37 @@ ggplot(gtown_pred_by_outlet_main , aes(share_of_not_news, news_source, order = s
   ylab("") +
   xlab("") +
   scale_colour_manual(values = c("#dd3333", "#3333dd")) +
-  scale_x_continuous("Proportion of Soft News Stories", breaks = seq(0, 1, .1), labels = nolead0s(seq(0, 1, .1))) +
+  scale_x_continuous("Mean predicted soft news probability", breaks = seq(0, 1, .1), labels = nolead0s(seq(0, 1, .1))) +
   cust_theme +
   theme(legend.position = "none")
 
-ggsave("not_news/not_news_us_dev/figs/gtown_pred_dotplot.pdf")
+ggsave("figs/gtown_pred_dotplot.pdf")
 
 ## Density Plot
 ggplot(gtown_pred_by_outlet , aes(share_of_not_news)) +
   geom_density(aes(y = ..scaled..), color = "#42C4C7", alpha = 0.35) +
   annotate("text", label = paste("Mean =", nolead0s(round(avg_outlet_prop, 2))), x = .54, y = 1, size = 3, colour = "black") + 
   geom_vline(xintercept = mean(gtown_pred_by_outlet$share_of_not_news, na.rm = T), col = "#cc0000", alpha = .75, linetype = "dotted") + 
-  xlab("Share of Soft News in an Outlet") +
+  xlab("Mean predicted soft news probability") +
   ylab("") +
   scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, .1), labels = nolead0s(seq(0, 1, .1)), expand = c(.03, .03)) +
   scale_x_continuous(breaks = seq(0, 1, .1), labels = nolead0s(seq(0, 1, .1)), expand = c(.03, .03)) +
   cust_theme 
 
-ggsave("not_news/not_news_us_dev/figs/gtown_pred_density_outlet.pdf")
+ggsave("figs/gtown_pred_density_outlet.pdf")
 
 
 ggplot(gtown_pred2 , aes(pred_soft)) +
   geom_density(aes(y = ..scaled..), color = "#42C4C7", alpha = 0.35) +
   annotate("text", label = paste("Mean =", nolead0s(round(mean(gtown_pred2$pred_soft), 2))), x = .54, y = 1, size = 3, colour = "black") + 
   geom_vline(xintercept = mean(gtown_pred2$pred_soft, na.rm = T), col = "#cc0000", alpha = .75, linetype = "dotted") + 
-  xlab("Share of Soft News in the Articles") +
+  xlab("Predicted soft news probability") +
   ylab("") +
   scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, .1), labels = nolead0s(seq(0, 1, .1)), expand = c(.03, .03)) +
   scale_x_continuous(breaks = seq(0, 1, .1), labels = nolead0s(seq(0, 1, .1)), expand = c(.03, .03)) +
   cust_theme 
 
-ggsave("not_news/not_news_us_dev/figs/gtown_pred_density_article.pdf")
+ggsave("figs/gtown_pred_density_article.pdf")
 
 rm(gtown_pred, gtown_pred1, gtown_pred2, gtown_pred_1, gtown_pred_2, gtown_pred_by_outlet, gtown_pred_by_outlet_main,
    keeps, soft_news, hard_news, main_outlets)

@@ -1,6 +1,3 @@
-setwd(githubdir)
-setwd("not_news/not_news_us_dev/")
-
 ## Load libraries
 library("tidyverse")
 library("xtable")
@@ -45,45 +42,20 @@ df_top10_pred <-
   select(-src_list) %>% 
   bind_rows(df_top10_pred2012)
 
-top10_12 <-
-  top10_12 %>% 
-  select(src, date, data_cat) %>% 
-  mutate(src = ifelse(src == "fox_politics", "fox", src),
-         date = as.Date(date, "%d%h%Y"),
-         min_date = min(date),
-         max_date = max(date),
-         data_cat = str_extract(data_cat, "[aA-zZ]+")) %>% 
-  separate(min_date, into = c("year", "month", "day")) %>% 
-  select(-c(day, date)) %>% 
-  unite("min_date", c("year", "month"), sep = "-") %>% 
-  separate(max_date, into = c("year", "month", "day")) %>% 
-  select(-day) %>% 
-  unite("max_date", c("year", "month"), sep = "-")
-
-top10_16 <-
-  top10_16 %>% 
-  select(src, date, data_cat) %>% 
-  mutate(date = as.Date(date, "%d%h%Y"),
-         min_date = min(date),
-         max_date = max(date),
-         data_cat = str_extract(data_cat, "[aA-zZ]+")) %>% 
-  separate(min_date, into = c("year", "month", "day")) %>% 
-  select(-c(day, date)) %>% 
-  unite("min_date", c("year", "month"), sep = "-") %>% 
-  separate(max_date, into = c("year", "month", "day")) %>% 
-  select(-day) %>% 
-  unite("max_date", c("year", "month"), sep = "-") 
-
-top10 <- rbind(top10_12, top10_16)
+top10 <- bind_rows(
+  mutate(top10_12, src = ifelse(src == "fox_politics", "fox", src)),
+  top10_16
+) %>%
+  transmute(src, date = as.Date(date, "%d%h%Y"),
+            data_cat = str_extract(data_cat, "[a-zA-Z]+"))
+stopifnot(!anyNA(top10$date))
 
 top10_1 <-
   top10 %>% 
-  group_by(src, data_cat) %>% 
-  mutate(min_date = min(min_date),
-         max_date = max(max_date)) %>% 
-  add_count(src, data_cat) %>% 
-  unique() %>% 
-  ungroup() %>% 
+  group_by(src, data_cat) %>%
+  summarize(min_date = format(min(date), "%Y-%m"),
+            max_date = format(max(date), "%Y-%m"),
+            n = n(), .groups = "drop") %>%
   mutate(src = ifelse(src == "wsj", "Wall Street Journal", src),
          src = ifelse(src == "fox", "Fox News", src),
          src = ifelse(src == "hpmg", "Huffington Post", src),
@@ -116,9 +88,9 @@ top10_2 <-
   top10 %>% 
   select(-data_cat) %>% 
   group_by(src) %>%
-  mutate(min_date = min(min_date),
-         max_date = max(max_date)) %>% 
-  ungroup() %>% 
+  summarize(min_date = format(min(date), "%Y-%m"),
+            max_date = format(max(date), "%Y-%m"),
+            n = n(), .groups = "drop") %>%
   mutate(src = ifelse(src == "wsj", "Wall Street Journal", src),
          src = ifelse(src == "fox", "Fox News", src),
          src = ifelse(src == "hpmg", "Huffington Post", src),
@@ -127,9 +99,6 @@ top10_2 <-
          src = ifelse(src == "nyt", "New York Times", src),
          src = ifelse(src == "wapo", "Washington Post", src),
          src = ifelse(src == "google", "Google", src)) %>% 
-  group_by(src) %>% 
-  add_count(src) %>% 
-  unique() %>% 
   rename("Source" = src, 
          "Start Date" = min_date,
          "End Date" =  max_date, 
@@ -227,7 +196,8 @@ df_top10_pred2 <-
 
 df_top10_yearly <- 
   df_top10_pred2 %>% 
-  separate(date, into = "year", sep = "-") %>% 
+  mutate(year = year(date)) %>%
+  select(-date) %>%
   unique() %>% 
   select(news_source, year, pred_soft) %>% 
   mutate(news_source = str_replace(news_source, "foxnews", "FOX News"),
@@ -258,7 +228,7 @@ ggplot(aes(x = year, y= mean, group = news_source)) +
   #scale_linetype_manual(name = "News Source", values = linetype) +
   #geom_hline(yintercept= avg_outlet_prop, color = "black", linetype = "dashed") + 
   ylim(0,1) +
-  theme_minimal() + xlab("Year") + ylab("Share of Soft News in an Outlet")
+  theme_minimal() + xlab("Year") + ylab("Mean predicted soft news probability")
 
 ggsave("figs/top10_soft_time.pdf")
 
@@ -298,7 +268,7 @@ ggplot(df_top102_by_outlet, aes(share_of_not_news, news_source, order = share_of
   ylab("") +
   xlab("") +
   scale_colour_manual(values = c("#dd3333", "#3333dd")) +
-  scale_x_continuous("Proportion of Soft News Stories", breaks = seq(0, 1, .1), labels = nolead0s(seq(0, 1, .1))) +
+  scale_x_continuous("Mean predicted soft news probability", breaks = seq(0, 1, .1), labels = nolead0s(seq(0, 1, .1))) +
   cust_theme +
   theme(legend.position = "none")
 
@@ -309,7 +279,7 @@ ggplot(df_top102_by_outlet, aes(share_of_not_news)) +
   geom_density(aes(y = ..scaled..), color = "#42C4C7", alpha = 0.35) +
   annotate("text", label = paste("Mean =", nolead0s(round(avg_outlet_prop, 2))), x = .54, y = 1, size = 3, colour = "black") + 
   geom_vline(xintercept = mean(df_top102_by_outlet$share_of_not_news, na.rm = T), col = "#cc0000", alpha = .75, linetype = "dotted") + 
-  xlab("Share of Soft News in an Outlet") +
+  xlab("Mean predicted soft news probability") +
   ylab("") +
   scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, .1), labels = nolead0s(seq(0, 1, .1)), expand = c(.03, .03)) +
   scale_x_continuous(breaks = seq(0, 1, .1), labels = nolead0s(seq(0, 1, .1)), expand = c(.03, .03)) +
@@ -322,7 +292,7 @@ ggplot(df_top102, aes(pred_soft)) +
   geom_density(aes(y = ..scaled..), color = "#42C4C7", alpha = 0.35) +
   annotate("text", label = paste("Mean =", nolead0s(round(mean(df_top102$pred_soft), 2))), x = .54, y = 1, size = 3, colour = "black") + 
   geom_vline(xintercept = mean(df_top102$pred_soft, na.rm = T), col = "#cc0000", alpha = .75, linetype = "dotted") + 
-  xlab("Share of Soft News in Articles") +
+  xlab("Predicted soft news probability") +
   ylab("") +
   scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, .1), labels = nolead0s(seq(0, 1, .1)), expand = c(.03, .03)) +
   scale_x_continuous(breaks = seq(0, 1, .1), labels = nolead0s(seq(0, 1, .1)), expand = c(.03, .03)) +
