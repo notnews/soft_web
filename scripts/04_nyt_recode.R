@@ -69,7 +69,7 @@
 				"Personal Investing Supplement Desk")
 
 
-	bizfin		<- c("Financial Desk", "Financial", "Business Desk", "Business/Finance Desk", "Business/Financial Desk;", "Financial/Business Desk", "Business/Foreign Desk", "Money and Business/Financial Desk", "Money & Business/Financial Desk",
+	bizfin		<- c("Business Financial Desk", "Financial Desk", "Financial", "Business Desk", "Business/Finance Desk", "Business/Financial Desk;", "Financial/Business Desk", "Business/Foreign Desk", "Money and Business/Financial Desk", "Money & Business/Financial Desk",
 					"Money & Business/Financial Desk","Monet and Business/Financial Desk", "Money and Busines/Financial Desk", "Money andBusiness/Financial Desk",
 					"Money and Business/FinancialDesk", "Business/FinancialDesk", "Business/Finacial Desk", "Business/Financial Desk Section D", 
 					"Money and Business/Financial", "Money & Businees Desk", "Business Day/Financial", "Money and Business/Financial DeskMoneyand Bus",
@@ -83,7 +83,7 @@
 
 	leisure 	<- c( "Arts CultureStyle Leisure", "Weekend Desk", "Weekend Desk", "Leisure/Weekend Desk", "Weekend DeskWeekend Desk", "Weekend Desk;", "Vacation", 
 				"Arts and Leisure Desk Desk", "Movies, Performing Arts/Weekend Desk", "Movies,Performing Arts/Weekend Desk", "Summer Movies",
-				"Movies, Performing Arts/Weekend DeskMovies, Pe","Business Financial Desk", "Arts and Leisure")
+				"Movies, Performing Arts/Weekend DeskMovies, Pe", "Arts and Leisure")
 
 	health 		<- c("Good Health Magazine", "The Good Health Magazine", "Health and Fitness", "Health&Fitness", "Women's HealthWomen's Health", "Women's Health", "Health & Fitness", 
 					"Health & Fitness Desk" , "Men's Health", "Men & Health", "PersonalHealth", "Health")
